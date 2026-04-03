@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>H-RDT: Human Manipulation Enhanced Bimanual Robotic Manipulation</title>
+    <meta name="description" content="We present H-RDT, a framework that leverages large-scale human manipulation videos (338K trajectories) as prior knowledge for robot learning. Through two-stage training and modular architecture design, H-RDT achieves 40.5% improvement in real-world success rate and demonstrates significant advantages in few-shot learning scenarios." />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body data-accent="blue" data-lang="en">
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero__inner">
+          <p class="hero__eyebrow">Robotics Research</p>
+          <h1 class="hero__title">H-RDT: Human Manipulation Enhanced Bimanual Robotic Manipulation</h1>
+
+          <div class="author-list">
+            <span class="author-chip">
+              Research Authors
+            </span>
+          </div>
+
+          <div class="affiliations">
+            <span><sup>1</sup> Robotics Research</span>
+          </div>
+
+        </div>
+      </header>
+
+      <main class="main-layout">
+        <section class="panel panel--wide poster-stage poster-panel poster-panel--stacked">
+          <div class="poster-panel__content poster-stage__intro">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Poster</span>
+              <h2>Summary</h2>
+            </div>
+            <p class="abstract">First large-scale validation of human manipulation data as effective prior for robot learning.</p>
+
+
+            <div class="section-heading poster-panel__highlights-heading">
+              <span class="section-heading__kicker">Highlights</span>
+            </div>
+            <div class="contribution-grid">
+              <article class="contribution-card">
+                <p>338K human manipulation trajectories as prior</p>
+              </article>
+              <article class="contribution-card">
+                <p>40.5% real-world performance improvement</p>
+              </article>
+              <article class="contribution-card">
+                <p>41.6% success rate in few-shot learning</p>
+              </article>
+            </div>
+          </div>
+          <div class="poster-panel__media poster-stage__poster">
+            <figure class="poster-figure">
+              <img src="media/assets/poster.png" alt="H-RDT: Human Manipulation Enhanced Bimanual Robotic Manipulation" />
+            </figure>
+          </div>
+        </section>
+
+
+        <section class="panel prose-panel">
+          <div class="section-heading">
+            <span class="section-heading__kicker">Summary</span>
+            <h2>Abstract</h2>
+          </div>
+          <p class="abstract">We present H-RDT, a framework that leverages large-scale human manipulation videos (338K trajectories) as prior knowledge for robot learning. Through two-stage training and modular architecture design, H-RDT achieves 40.5% improvement in real-world success rate and demonstrates significant advantages in few-shot learning scenarios.</p>
+
+        </section>
+
+          <section class="panel prose-panel" id="part-a-核心逻辑链与根本价值提炼">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>Part A: 核心逻辑链与根本价值提炼</h2>
+            </div>
+            <div class="prose"></div>
+          </section>
+          <section class="panel prose-panel" id="核心四要素">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>核心四要素</h2>
+            </div>
+            <div class="prose"><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>根本问题</strong></td>
+<td>机器人操作模仿学习面临数据稀缺的根本瓶颈：遥操作数据收集成本高昂且规模受限，而跨形态机器人数据集因形态和动作空间差异导致统一训练困难，现有数据规模和质量无法支撑通用机器人操作能力的训练需求。</td>
+</tr>
+<tr>
+<td><strong>切入视角</strong></td>
+<td>首次大规模利用自我中心视角的人类操作视频（338K轨迹，829小时）作为统一的先验知识源。人类操作数据具有统一形态、包含丰富的物体可供性和操作策略，且获取成本远低于机器人遥操作数据，可以作为机器人学习的强大归纳偏置。</td>
+</tr>
+<tr>
+<td><strong>关键方法</strong></td>
+<td>提出H-RDT框架，采用两阶段训练范式：第一阶段在338K人类操作轨迹上预训练（使用48维手部姿态表示作为机器人末端执行器的超集），第二阶段通过模块化动作编码器/解码器实现跨形态微调。架构基于扩散Transformer（2B参数）并采用Flow Matching训练策略以提升稳定性和效率。</td>
+</tr>
+<tr>
+<td><strong>核心发现</strong></td>
+<td>人类操作先验显著提升机器人策略学习性能：真实世界实验平均成功率提升40.5%（相比从头训练），仿真环境提升13.9%；少样本学习场景下（1-5个演示）H-RDT达到41.6%成功率，远超RDT（16.0%）和π0（31.2%）；多任务场景提升更显著（20.0%绝对提升 vs 单任务8.4%），验证了人类行为先验的价值。</td>
+</tr>
+</tbody>
+</table>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="方法公式化">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>方法公式化</h2>
+            </div>
+            <div class="prose"><p><strong>机器人操作策略 = 人类行为先验(大规模自我中心视频 + 3D手部姿态) × 模块化适配器(保留语义 + 重初始化动作空间) + Flow Matching训练</strong></p>
+<p>该公式揭示了三个关键机制：
+1. <strong>知识来源转换</strong>：从昂贵的机器人遥操作数据转向易获取的人类操作视频
+2. <strong>表示空间桥接</strong>：48维手部姿态作为人类与机器人动作的超集表示
+3. <strong>知识转移策略</strong>：模块化设计平衡先验知识保留与形态适配需求</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="最终双重总结">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>最终双重总结</h2>
+            </div>
+            <div class="prose"><p><strong>一句话总结（核心价值）</strong>：本文首次大规模验证了人类操作数据（338K轨迹）作为机器人学习先验的可行性，通过两阶段训练和模块化架构设计，在真实世界和仿真环境中分别实现40.5%和13.9%的性能提升，特别是在少样本学习场景下展现出显著优势，为解决机器人操作数据稀缺问题提供了新范式。</p>
+<p><strong>一句话总结（大白话版）</strong>：就像让机器人"看人类干活"学会操作，而不是非要人类手把手教。用海量人类操作视频做预训练，让机器人先学会"人类是怎么操作的"，再针对具体机器人做微调，大大减少了需要手把手教的次数，效果还更好。</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="part-b-深度专业学术速读报告">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>Part B: 深度专业学术速读报告</h2>
+            </div>
+            <div class="prose"></div>
+          </section>
+          <section class="panel prose-panel" id="结构化摘要-structured-abstract">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>结构化摘要 (Structured Abstract)</h2>
+            </div>
+            <div class="prose"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>背景/目标</strong></td>
+<td>机器人操作模仿学习面临根本性数据稀缺挑战。当前视觉-语言-动作(VLA)模型依赖跨形态机器人数据集预训练，但不同形态间的差异导致统一训练困难，且机器人数据规模仍有限。本研究旨在验证大规模人类操作数据能否作为有效的先验知识源，提升机器人策略学习性能。</td>
+</tr>
+<tr>
+<td><strong>方法</strong></td>
+<td>提出H-RDT框架，采用两阶段训练：第一阶段在EgoDex数据集（338K轨迹，194个任务）上进行人类数据预训练；第二阶段通过模块化动作编码器/解码器适配特定机器人形态。架构基于扩散Transformer（2B参数），采用Flow Matching训练策略。评估覆盖仿真与真实世界、单任务与多任务、少样本学习及跨形态泛化四个维度。</td>
+</tr>
+<tr>
+<td><strong>结果</strong></td>
+<td>真实世界实验中，H-RDT平均成功率比从头训练提升40.5%（Aloha-Agilex-2.0平台，平均58% vs 10%）；少样本学习（1-5个演示）中达到41.6%成功率，显著优于RDT（16.0%）和π0（31.2%）；仿真多任务场景中达到87.2%成功率，比从头训练提升20.0%。跨形态泛化能力强，在两个不同形态机器人上分别提升20.0%和18.9%。</td>
+</tr>
+<tr>
+<td><strong>结论</strong></td>
+<td>大规模人类操作先验为机器人策略学习提供强大归纳偏置，特别在少样本和多任务场景下优势显著。模块化架构设计有效解决了跨形态知识转移问题。本研究为降低机器人学习数据成本、提升样本效率提供了可行路径，验证了"从人类到机器人"知识转移范式的有效性。</td>
+</tr>
+</tbody>
+</table>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="1-引言-introduction">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>1. 引言 (Introduction)</h2>
+            </div>
+            <div class="prose"><h3 id="11-research-background-problem-statement">1.1. 研究背景与核心问题 (Research Background &amp; Problem Statement)</h3>
+<p>机器人操作学习领域近年来取得了显著进展，涌现出ACT、Diffusion Policy、3D Diffusion Policy等专用动作策略，以及RT-2、OpenVLA、RDT、π0、π0.5等视觉-语言-动作(VLA)模型。这些方法在灵巧操作任务上展现出潜力，但都面临一个共同的根本性挑战：<strong>大规模、高质量机器人演示数据的稀缺性</strong>。</p>
+<p>当前解决数据稀缺问题的主流方案是通过跨形态机器人数据集（如Open X-Embodiment、AgiBot World Colosseo）进行预训练。然而，这种方法存在两个关键局限：
+1. <strong>形态多样性冲突</strong>：不同机器人形态和动作空间的差异使得统一训练困难，异质性数据可能引入噪声而非提供有用信息
+2. <strong>规模仍然有限</strong>：现有机器人数据集规模仍远小于视觉或语言领域的大规模数据集，且不同采集设备的数据质量参差不齐</p>
+<p>形成鲜明对比的是，人类操作行为代表了一个<strong>海量、易获取的演示数据仓库</strong>。最新涌现的大规模自我中心视角视频数据集，如EgoDex（829小时，338K轨迹），提供了前所未有的机会来学习丰富的行为先验。人类演示自然地捕捉了物体可供性、操作策略和任务分解模式，这些可能成为机器人学习的强大归纳偏置。</p>
+<p>本研究要回答的核心问题是：
+- <strong>RQ1</strong>：大规模人类操作数据能否提供有效的先验知识，提升机器人策略学习性能？
+- <strong>RQ2</strong>：如何设计架构和训练策略，使人类操作知识有效转移至不同形态的机器人？
+- <strong>RQ3</strong>：人类先验在何种场景下（少样本、多任务、跨形态）优势最为显著？</p>
+<h3 id="12-literature-review-research-gap">1.2. 文献综述与研究缺口 (Literature Review &amp; Research Gap)</h3>
+<p><strong>基于学习的机器人操作</strong>方面，专用动作策略（ACT、Diffusion Policy、3D Diffusion Policy）通过序列建模和生成方法在灵巧操作上取得进展。VLA模型（RT-2、OpenVLA、RDT、π0、π0.5）结合视觉理解、语言理解和动作生成，通过大规模数据集实现指令跟随和跨形态泛化。然而，这些方法都受限于机器人演示数据的稀缺性。</p>
+<p><strong>从自我中心人类视频学习</strong>方面，大规模自我中心数据集（Ego4D、EPIC-KITCHENS、HOI4D、Hot3d、Ego-Exo4D）包含数十到数百小时的人类-物体交互，但缺乏灵巧操作学习所需的精确3D手部姿态标注。EgoDex填补了这一空白，提供829小时带有逐帧3D手部姿态和语言描述的自我中心视频。</p>
+<p><strong>相关工作</strong>中，EgoMimic和Humanoid Policy (HAT)开创了使用自我中心人类视频的先河，但存在关键局限：
+- <strong>EgoMimic</strong>：在2K人类演示上训练，训练时需要配对机器人数据，适用性受限
+- <strong>HAT</strong>：在27K演示上训练，针对类人机器人，需要重定向假设类人运动学</p>
+<p><strong>本研究缺口</strong>在于：
+1. <strong>规模空白</strong>：现有工作在较小规模人类数据上训练（2K-27K），未充分利用大规模人类操作先验的潜力
+2. <strong>通用性空白</strong>：现有方法针对特定形态（类人机器人）或需要配对数据，缺乏适用于任意机器人形态的通用框架
+3. <strong>知识转移机制空白</strong>：缺乏有效的人类到机器人知识转移机制设计</p>
+<h3 id="13-objectives-hypothesespropositions">1.3. 研究目标与核心假设/命题 (Objectives &amp; Hypotheses/Propositions)</h3>
+<p><strong>研究目标</strong>：
+1. 构建系统性利用大规模自我中心人类操作数据的机器人策略学习框架
+2. 设计有效的人类到机器人知识转移机制，支持跨形态泛化
+3. 全面验证人类操作先验在不同场景下的价值</p>
+<p><strong>核心假设</strong>：
+- <strong>H1</strong>：大规模人类操作数据（338K轨迹）能够学习到丰富的行为先验，显著提升机器人策略学习性能
+- <strong>H2</strong>：统一的动作表示空间（48维手部姿态）能够有效桥接人类与不同机器人形态间的差异
+- <strong>H3</strong>：模块化架构设计（选择性权重转移 + 动作编码器/解码器重初始化）能够平衡先验知识保留与形态适配需求
+- <strong>H4</strong>：人类先验在少样本学习、多任务学习场景下优势最显著</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="2-研究设计与方法-methodology">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>2. 研究设计与方法 (Methodology)</h2>
+            </div>
+            <div class="prose"><h3 id="21-research-paradigm-methodology">2.1. 研究范式与方法论 (Research Paradigm &amp; Methodology)</h3>
+<p>本研究采用<strong>构建式研究范式</strong>（Design Science Research），核心在于设计新的框架（H-RDT）并验证其有效性。研究方法结合了：
+- <strong>深度学习架构设计</strong>：设计模块化Transformer架构实现跨形态知识转移
+- <strong>两阶段训练策略</strong>：人类数据预训练 + 机器人数据微调
+- <strong>综合实验验证</strong>：多维度、多平台、多场景的评估体系</p>
+<h3 id="22-data-source-sample">2.2. 数据来源与样本 (Data Source &amp; Sample)</h3>
+<p><strong>人类操作数据</strong>：
+- <strong>来源</strong>：EgoDex数据集
+- <strong>规模</strong>：829小时视频，338,000条轨迹
+- <strong>覆盖</strong>：194个不同的操作任务
+- <strong>标注</strong>：逐帧3D手部姿态（48维）+ 语言描述</p>
+<p><strong>机器人数据</strong>：
+- <strong>仿真平台</strong>：RoboTwin 2.0（50个任务，约2250个演示）
+- <strong>真实世界平台</strong>：
+  - Aloha-Agilex-2.0：毛巾折叠、杯子放置任务
+  - 双臂ARX5：113个拾取-放置任务（每任务1-5个演示）
+  - 双臂UR5 + UMI：外卖袋放置任务</p>
+<p><strong>评估样本</strong>：
+- 单任务：13个任务，每任务25次试验
+- 多任务：45个任务训练，10个任务评估
+- 少样本：113个任务，每任务1-5个演示</p>
+<h3 id="23-operationalization-measurement">2.3. 操作化与测量 (Operationalization &amp; Measurement)</h3>
+<p><strong>核心架构组件</strong>：</p>
+<ol>
+<li>
+<p><strong>人类动作表示</strong>（48维向量）：
+   - 双手手腕姿态：位置（3D）+ 方向（6D）× 2 = 18维
+   - 所有指尖位置：3D坐标 × 10 = 30维
+   - 设计理由：作为大多数机器人末端执行器动作空间的超集</p>
+</li>
+<li>
+<p><strong>模块化架构</strong>（基于LLaMA-3风格，2B参数）：
+   - 视觉编码器：DinoV2 + SigLIP预训练模型
+   - 语言编码器：T5-XXL预训练模型
+   - 动作编码器/解码器：MLP适配器，针对不同机器人形态重初始化
+   - Transformer主干：RMSNorm + SwiGLU激活，跨注意力注入视觉和语言特征</p>
+</li>
+<li>
+<p><strong>训练策略</strong>：
+   - Flow Matching：学习向量场vθ(aτ, τ, c)，将噪声分布转换为目标动作分布
+   - 损失函数：LFM = E[||vθ(aτ, τ, c) - (z - a* t:t+H)||²]
+   - 推理：使用ODE求解器进行确定性采样</p>
+</li>
+</ol>
+<p><strong>评估指标</strong>：
+- <strong>成功率</strong>：完全成功完成任务的试验比例
+- <strong>性能分级</strong>：根据任务完成程度划分不同等级（如毛巾折叠的0.0, 0.2, 0.5, 0.7, 1.0）
+- <strong>鲁棒性指标</strong>：Hard模式（域随机化：光照变化、物体杂乱、桌面高度变化±3cm）下的成功率</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="3-结果与发现-results-findings">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>3. 结果与发现 (Results &amp; Findings)</h2>
+            </div>
+            <div class="prose"><h3 id="31-overview-of-key-findings">3.1. 主要发现概述 (Overview of Key Findings)</h3>
+<p><strong>发现1：人类操作先验显著提升真实世界操作性能</strong></p>
+<p>在Aloha-Agilex-2.0平台上，H-RDT在两项双臂操作任务中表现优异：
+- 毛巾折叠任务（可变形物体）：完全成功率52%，相比RDT（40%）提升30%，相比从头训练（0%）显著改进
+- 杯子到杯垫放置任务（空间推理）：完全成功率64%，相比RDT（28%）提升129%，相比无人类数据（20%）提升220%
+- 平均成功率：H-RDT 58% vs RDT 34% vs 无人类数据 10%，相比从头训练提升480%</p>
+<p><strong>发现2：少样本学习场景优势显著</strong></p>
+<p>在双臂ARX5平台的113个拾取-放置任务实验中（每任务仅1-5个演示），H-RDT展现出强大的样本效率：
+- H-RDT平均成功率：41.6%
+- RDT：16.0%（H-RDT是其2.6倍）
+- π0：31.2%（H-RDT是其1.33倍）
+- H-RDT无人类数据：17.6%</p>
+<p>这表明人类先验在数据极度稀缺场景下价值最大。</p>
+<p><strong>发现3：多任务学习提升幅度大于单任务</strong></p>
+<p>仿真实验显示，人类先验在多任务场景下优势更明显：
+- 单任务（Easy模式）：H-RDT 68.7% vs 从头训练 60.3%（+8.4%）
+- 多任务（Hard模式）：H-RDT 87.2% vs 从头训练 67.2%（+20.0%）
+- 多任务提升幅度是单任务的2.4倍，说明人类先验对跨任务泛化帮助更大</p>
+<p><strong>发现4：跨形态泛化能力强</strong></p>
+<p>在两个不同形态机器人平台上的多任务实验：
+- Aloha-Agilex-1.0：H-RDT 87.2% vs 从头训练 67.2%（+20.0%）
+- Franka-Panda：H-RDT 62.9% vs 从头训练 44.0%（+18.9%）
+- 两个平台提升幅度相近，验证了模块化设计的有效性</p>
+<p><strong>发现5：环境鲁棒性优异</strong></p>
+<p>在RoboTwin 2.0 Hard模式下（域随机化）：
+- H-RDT保持25.6%成功率
+- 相比从头训练（17.2%）提升48.8%
+- 说明人类先验有助于提升模型对环境变化的鲁棒性</p>
+<h3 id="32-interpretation-of-key-data-figures">3.2. 关键数据与图表解读 (Interpretation of Key Data &amp; Figures)</h3>
+<p><strong>表1：毛巾折叠任务结果（Aloha-Agilex-2.0）</strong></p>
+<table>
+<thead>
+<tr>
+<th>性能等级</th>
+<th>RDT</th>
+<th>w/o human</th>
+<th>H-RDT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0: 完全失败</td>
+<td>-</td>
+<td>7</td>
+<td>-</td>
+</tr>
+<tr>
+<td>0.2: 单侧一次折叠</td>
+<td>-</td>
+<td>18</td>
+<td>-</td>
+</tr>
+<tr>
+<td>0.5: 双侧一次折叠</td>
+<td>3</td>
+<td>-</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0.7: 双侧两次折叠不完整</td>
+<td>12</td>
+<td>-</td>
+<td>9</td>
+</tr>
+<tr>
+<td>1.0: 双侧两次折叠完整</td>
+<td>10</td>
+<td>-</td>
+<td>13</td>
+</tr>
+<tr>
+<td><strong>完全成功率</strong></td>
+<td><strong>40%</strong></td>
+<td><strong>0%</strong></td>
+<td><strong>52%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>解读</strong>：
+- <strong>展示内容</strong>：可变形物体（毛巾）折叠任务的分级性能表现
+- <strong>揭示关系</strong>：无人类预训练的模型无法完成任何完整折叠，RDT和H-RDT展现了更复杂的操作能力
+- <strong>关键数据</strong>：H-RDT完全成功率52% vs RDT 40% vs 无人类数据 0%；H-RDT在高级性能等级（0.7和1.0）上有更好的表现</p>
+<p><strong>表2：杯子到杯垫放置任务结果（Aloha-Agilex-2.0）</strong></p>
+<table>
+<thead>
+<tr>
+<th>性能等级</th>
+<th>RDT</th>
+<th>w/o human</th>
+<th>H-RDT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0: 完全失败</td>
+<td>10</td>
+<td>14</td>
+<td>6</td>
+</tr>
+<tr>
+<td>0.4: 抓取但放置失败</td>
+<td>8</td>
+<td>6</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1.0: 成功完成</td>
+<td>7</td>
+<td>5</td>
+<td>16</td>
+</tr>
+<tr>
+<td><strong>完全成功率</strong></td>
+<td><strong>28%</strong></td>
+<td><strong>20%</strong></td>
+<td><strong>64%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>解读</strong>：
+- <strong>展示内容</strong>：需要空间推理（根据物体位置选择合适的手）的任务性能
+- <strong>揭示关系</strong>：H-RDT不仅完全成功率高，且失败率和部分成功率都最低，表明更鲁棒
+- <strong>关键数据</strong>：H-RDT完全成功率64%，失败率仅24%（6/25），远低于RDT的40%和无人类数据的56%</p>
+<p><strong>表3：少样本学习结果（双臂ARX5，113个任务）</strong></p>
+<table>
+<thead>
+<tr>
+<th>任务类别</th>
+<th>RDT</th>
+<th>π0</th>
+<th>w/o human</th>
+<th>H-RDT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拾取黄色物品到盘子</td>
+<td>12%</td>
+<td>16%</td>
+<td>28%</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>放置香蕉和胡萝卜到篮子</td>
+<td>24%</td>
+<td>40%</td>
+<td>8%</td>
+<td>44%</td>
+</tr>
+<tr>
+<td>堆叠两个碗</td>
+<td>32%</td>
+<td>60%</td>
+<td>40%</td>
+<td>68%</td>
+</tr>
+<tr>
+<td>放置立方体到最高薯片前</td>
+<td>12%</td>
+<td>0%</td>
+<td>0%</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>堆叠一个罐头到另一个罐头</td>
+<td>0%</td>
+<td>40%</td>
+<td>12%</td>
+<td>36%</td>
+</tr>
+<tr>
+<td><strong>平均</strong></td>
+<td><strong>16.0%</strong></td>
+<td><strong>31.2%</strong></td>
+<td><strong>17.6%</strong></td>
+<td><strong>41.6%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>解读</strong>：
+- <strong>展示内容</strong>：每任务仅1-5个演示的极低数据场景下的性能对比
+- <strong>揭示关系</strong>：H-RDT在所有任务上都优于其他方法，特别是在复杂任务（如堆叠）上优势明显
+- <strong>关键数据</strong>：H-RDT平均成功率41.6%，是RDT的2.6倍、π0的1.33倍；EgoDex预训练数据集包含大量类似的拾取-放置模式，提供了有效先验</p>
+<p><strong>图3：跨形态多任务性能对比</strong></p>
+<p>（原文中为柱状图，展示Aloha-Agilex-1.0和Franka-Panda两个平台上的成功率）</p>
+<p><strong>解读</strong>：
+- <strong>展示内容</strong>：两个不同形态机器人平台上的多任务性能
+- <strong>揭示关系</strong>：H-RDT在两个形态上都显著优于基线方法，提升幅度相近（+20.0%和+18.9%）
+- <strong>关键数据</strong>：Aloha-Agilex-1.0: H-RDT 87.2% vs 从头训练 67.2%；Franka-Panda: H-RDT 62.9% vs 从头训练 44.0%；验证了模块化动作编码器/解码器设计支持跨形态泛化</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="4-讨论-discussion">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>4. 讨论 (Discussion)</h2>
+            </div>
+            <div class="prose"><h3 id="41-in-depth-interpretation-of-results">4.1. 结果的深度解读 (In-depth Interpretation of Results)</h3>
+<p><strong>人类先验价值的验证</strong>：H-RDT在所有实验设置中一致地优于从头训练的基线，验证了核心假设H1。这种改进在少样本真实世界场景中最为显著，说明人类关于物体可供性和操作策略的先验知识在数据稀缺时至关重要。人类演示中的任务分解模式、抓取配置、空间关系等被有效学习并转移至机器人。</p>
+<p><strong>表示空间的有效性</strong>：48维手部姿态表示作为机器人末端执行器动作空间的超集，成功桥接了人类与不同机器人形态间的差异（支持假设H2）。该表示明确编码了抓取配置、方向约束、相对位置动态等普遍可转移的特征，缓解了形态差异带来的挑战。</p>
+<p><strong>模块化设计的优势</strong>：选择性权重转移（保留视觉编码器、语言编码器、Transformer主干）+ 动作编码器/解码器重初始化的策略，有效平衡了先验知识保留与形态适配需求（支持假设H3）。这种设计允许在不影响已学习的视觉-语义表示的情况下，快速适配不同机器人形态。</p>
+<p><strong>场景特异性</strong>：人类先验的优势在不同场景下表现不同（支持假设H4）：
+- <strong>少样本学习</strong>：提升最显著（41.6% vs 17.6%，提升136%），因为先验知识弥补了数据不足
+- <strong>多任务学习</strong>：提升大于单任务（20.0% vs 8.4%），因为人类先验包含跨任务的通用操作策略
+- <strong>可变形物体操作</strong>：毛巾折叠任务中，无人类数据的模型完全失败（0%），而有先验的模型达到52%，说明人类处理柔软物体的经验对机器人极具价值</p>
+<h3 id="42-theoretical-contributions">4.2. 理论贡献 (Theoretical Contributions)</h3>
+<p><strong>贡献1：验证了人类操作先验作为机器人学习归纳偏置的有效性</strong></p>
+<p>本研究首次在338K轨迹的大规模上验证了人类操作先验的价值，填补了现有研究在规模上的空白。相比于EgoMimic（2K）和HAT（27K），本研究扩大了数据规模12-170倍，证明了规模效应在人类到机器人知识转移中的重要性。</p>
+<p><strong>贡献2：提出了统一表示空间理论</strong></p>
+<p>48维手部姿态表示作为人类与机器人动作空间的"通用语言"，为跨形态知识转移提供了理论支撑。该表示不仅是技术实现，更体现了对操作本质的理解：抓取配置、方向约束、空间关系是跨形态可转移的核心要素。</p>
+<p><strong>贡献3：拓展了模仿学习的知识来源理论</strong></p>
+<p>传统模仿学习理论关注"从专家演示学习"，本研究拓展至"从人类行为先验学习"，为解决数据稀缺问题提供了新的理论视角。两阶段训练范式（预训练+微调）呼应了深度学习中的"预训练-微调"范式在机器人学习中的应用。</p>
+<h3 id="43-practical-implications">4.3. 实践启示 (Practical Implications)</h3>
+<p><strong>对机器人研发者的启示</strong>：
+1. <strong>降低数据收集成本</strong>：利用现成的大规模人类操作视频数据集（如EgoDex）进行预训练，可将真实世界性能提升40%以上，显著减少需要收集的机器人演示数据量
+2. <strong>快速部署新任务</strong>：少样本学习场景下（1-5个演示），人类先验模型可达到41.6%成功率，大幅降低新任务部署的门槛
+3. <strong>跨平台复用</strong>：模块化设计允许在不同机器人平台间复用预训练的视觉-语义模型，仅需重训练动作适配器</p>
+<p><strong>对机器人应用者的启示</strong>：
+1. <strong>选择合适的应用场景</strong>：人类先验在可变形物体操作、需要空间推理的任务、多任务场景下优势最大
+2. <strong>数据策略优化</strong>：在数据预算有限时，优先考虑利用人类操作数据预训练的模型，而非收集更多机器人演示
+3. <strong>鲁棒性考量</strong>：预训练模型在域随机化条件下表现更优，适合部署在环境变化较大的实际场景</p>
+<h3 id="44-limitations-future-research">4.4. 局限性与未来研究 (Limitations &amp; Future Research)</h3>
+<p><strong>局限性</strong>：
+1. <strong>依赖高质量标注</strong>：需要精确的3D手部姿态标注，而标注质量和成本可能成为应用瓶颈
+2. <strong>形态差异仍存在</strong>：尽管通过统一表示缓解，但人类手部与机器人末端执行器的差异（如自由度、力量、灵巧性）仍然存在，可能限制某些精细操作任务的性能
+3. <strong>计算资源需求</strong>：2B参数模型需要较大计算资源，可能限制在边缘设备上的部署
+4. <strong>任务覆盖范围</strong>：EgoDex数据集虽然覆盖194个任务，但可能未覆盖某些专业操作领域</p>
+<p><strong>未来研究方向</strong>：
+1. <strong>弱化标注依赖</strong>：探索自监督或弱监督方法从无标注的自我中心视频中学习，降低对精确手部姿态标注的依赖
+2. <strong>扩展任务范围</strong>：将方法扩展到更多操作任务类型，如精细装配、工具使用、人机协作等
+3. <strong>多模态融合</strong>：结合触觉、力反馈等其他模态信息，提升对接触丰富任务的建模能力
+4. <strong>高效架构设计</strong>：探索更轻量级的架构设计（如知识蒸馏、模型压缩），降低部署成本
+5. <strong>在线学习</strong>：结合在线学习机制，使机器人在实际操作中持续改进
+6. <strong>因果推理</strong>：探索将因果推理融入人类先验学习，理解操作行为的因果关系而非仅模仿表面模式</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="5-结论-conclusion">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>5. 结论 (Conclusion)</h2>
+            </div>
+            <div class="prose"><p>本研究提出H-RDT框架，首次大规模验证了人类操作数据（338K轨迹，829小时）作为机器人策略学习先验的有效性。通过两阶段训练范式（人类数据预训练+机器人数据微调）和模块化架构设计，H-RDT在真实世界实验中平均提升40.5%（相比从头训练），在少样本学习场景下达到41.6%成功率（远超RDT的16.0%和π0的31.2%），在多任务场景下提升20.0%（大于单任务的8.4%）。</p>
+<p>研究的核心贡献在于：验证了人类操作先验作为强大的归纳偏置、提出了有效的跨形态知识转移机制、提供了降低机器人学习数据成本的可行路径。研究结果为"从人类到机器人"的知识转移范式提供了有力证据，为解决机器人操作数据稀缺这一根本挑战开辟了新方向。</p>
+<p>未来的研究应关注弱化标注依赖、扩展任务范围、融合多模态信息以及提升部署效率，以推动该方法在更广泛实际场景中的应用。</p>
+<hr></div>
+          </section>
+          <section class="panel prose-panel" id="6-核心参考文献-core-references">
+            <div class="section-heading">
+              <span class="section-heading__kicker">Section</span>
+              <h2>6. 核心参考文献 (Core References)</h2>
+            </div>
+            <div class="prose"><ol>
+<li>
+<p>Hoque, R., Huang, P., Yoon, D. J., Sivapurapu, M., &amp; Zhang, J. (2025). EgoDex: Learning Dexterous Manipulation from Large-Scale Egocentric Video. arXiv preprint arXiv:2505.11709.</p>
+</li>
+<li>
+<p>Liu, S., Wu, L., Li, B., Tan, H., Chen, H., Wang, Z., Xu, K., Su, H., &amp; Zhu, J. (2024). RDT-1B: A Diffusion Foundation Model for Bimanual Manipulation. arXiv preprint arXiv:2410.07864.</p>
+</li>
+<li>
+<p>Black, K., Brown, N., Driess, D., Esmail, A., Equi, M., Finn, C., et al. (2024). π0: A Vision-Language-Action Flow Model for General Robot Control. arXiv preprint arXiv:2410.24164.</p>
+</li>
+<li>
+<p>Kareer, S., Patel, D., Punamiya, R., Mathur, P., Cheng, S., Wang, C., Hoffman, J., &amp; Xu, D. (2024). EgoMimic: Scaling Imitation Learning via Egocentric Video. arXiv preprint arXiv:2410.24221.</p>
+</li>
+<li>
+<p>Qiu, R.-Z., Yang, S., Cheng, X., Chawla, C., Li, J., He, T., et al. (2025). Humanoid Policy ~ Human Policy. arXiv preprint arXiv:2503.13441.</p>
+</li>
+</ol></div>
+          </section>
+
+
+
+
+      </main>
+
+      <footer class="site-footer">
+        <p>H-RDT: Human Manipulation Enhanced Bimanual Robotic Manipulation</p>
+      </footer>
+    </div>
+
+    <script src="assets/main.js"></script>
+    <script>
+      window.MathJax = {
+        tex: { inlineMath: [['$', '$'], ['\\\\(', '\\\\)']] },
+        svg: { fontCache: 'global' }
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  </body>
+</html>
